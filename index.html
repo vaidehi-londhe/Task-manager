@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html ng-app="taskApp">
+<head>
+    <title>Task Manager</title>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 400px;
+        }
+
+        h2 { text-align: center; }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            padding: 8px;
+        }
+
+        button {
+            padding: 6px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .add-btn { background: #4e73df; color: white; }
+        .delete-btn { background: red; color: white; }
+        .edit-btn { background: orange; color: white; }
+
+        ul { list-style: none; padding: 0; }
+
+        li {
+            background: #f4f4f4;
+            margin: 8px 0;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .filters button {
+            margin: 5px;
+        }
+
+        small { color: gray; }
+    </style>
+</head>
+
+<body ng-controller="taskController">
+
+<div class="container">
+    <h2>📝 Task Manager</h2>
+
+    <div class="input-group">
+        <input type="text" ng-model="newTask" placeholder="Task">
+        <input type="date" ng-model="dueDate">
+        <button class="add-btn" ng-click="addTask()">Add</button>
+    </div>
+
+    <div class="filters">
+        <button ng-click="filter='all'">All</button>
+        <button ng-click="filter='completed'">Completed</button>
+        <button ng-click="filter='pending'">Pending</button>
+    </div>
+
+    <ul>
+        <li ng-repeat="task in tasks | filter:filterTasks">
+            
+            <div ng-if="!task.editing">
+                <span ng-class="{'completed': task.completed}"
+                      ng-click="toggleTask(task)">
+                    {{task.name}}
+                </span>
+
+                <br>
+                <small>Due: {{task.dueDate}}</small>
+
+                <div>
+                    <button class="edit-btn" ng-click="editTask(task)">Edit</button>
+                    <button class="delete-btn" ng-click="deleteTask($index)">X</button>
+                </div>
+            </div>
+
+            <div ng-if="task.editing">
+                <input ng-model="task.name">
+                <input type="date" ng-model="task.dueDate">
+                <button ng-click="saveEdit(task)">Save</button>
+            </div>
+
+        </li>
+    </ul>
+</div>
+
+<script>
+var app = angular.module("taskApp", []);
+
+app.controller("taskController", function($scope) {
+
+    $scope.tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+    $scope.filter = 'all';
+
+    function save() {
+        localStorage.setItem("tasks", JSON.stringify($scope.tasks));
+    }
+
+    $scope.addTask = function() {
+        if ($scope.newTask) {
+            $scope.tasks.push({
+                name: $scope.newTask,
+                completed: false,
+                dueDate: $scope.dueDate,
+                editing: false
+            });
+            $scope.newTask = "";
+            $scope.dueDate = "";
+            save();
+        }
+    };
+
+    $scope.toggleTask = function(task) {
+        task.completed = !task.completed;
+        save();
+    };
+
+    $scope.deleteTask = function(index) {
+        $scope.tasks.splice(index, 1);
+        save();
+    };
+
+    $scope.editTask = function(task) {
+        task.editing = true;
+    };
+
+    $scope.saveEdit = function(task) {
+        task.editing = false;
+        save();
+    };
+
+    $scope.filterTasks = function(task) {
+        if ($scope.filter === 'completed') return task.completed;
+        if ($scope.filter === 'pending') return !task.completed;
+        return true;
+    };
+
+});
+</script>
+
+</body>
+</html>
